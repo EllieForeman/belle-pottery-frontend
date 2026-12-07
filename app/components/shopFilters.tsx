@@ -5,57 +5,58 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function FilterControls({ products }: { products: any[] }) {
-  const sortProducts = (items: any[]) => {
-    const getKind = (product: any): "other" | "chair" | "pin" | "button" => {
-      const source =
-        (product.type || product.category || product.title || "")
-          .toLowerCase();
+  // Shop order. Names must match the filter tags (capitals don't matter).
+  // Anything not listed goes at the end, A–Z.
+  const ORDER = [
+    "jugs",
+    "mugs",
+    "porcelain",
+    "bird baths",
+    "chairs",
+    "candlesticks",
+  ];
 
-      if (source.includes("chair")) return "chair";
-      if (source.includes("pin")) return "pin";
-      if (source.includes("button")) return "button";
-      return "other";
-    };
+  const rankOf = (name: string) => {
+    const i = ORDER.indexOf(name.toLowerCase().trim());
+    return i === -1 ? ORDER.length : i;
+  };
 
-    const PRIORITY = {
-      other: 0,
-      chair: 1,
-      pin: 2,
-      button: 3,
-    };
+  const groupOf = (p: any): string =>
+    String(p.filters?.[0]?.filter ?? "").toLowerCase().trim();
 
-    const extractNumber = (title: string): number => {
-      const match = title.match(/#?(\d+)/);
-      return match ? parseInt(match[1], 10) : Infinity;
-    };
+  const baseName = (t: string) => t.replace(/#?\d+/g, "").trim().toLowerCase();
 
-    return [...items].sort((a, b) => {
+  const extractNumber = (title: string): number => {
+    const match = title.match(/#?(\d+)/);
+    return match ? parseInt(match[1], 10) : Infinity;
+  };
+
+  const sortProducts = (items: any[]) =>
+    [...items].sort((a, b) => {
+      // Out of stock always at bottom
       const aOut = a.stock <= 0;
       const bOut = b.stock <= 0;
-
-      // Out of stock always at bottom
       if (aOut !== bOut) return aOut ? 1 : -1;
 
-      // In-stock items → sort by type group
-      const aKind = getKind(a);
-      const bKind = getKind(b);
+      // Category order
+      const rankDiff = rankOf(groupOf(a)) - rankOf(groupOf(b));
+      if (rankDiff !== 0) return rankDiff;
 
-      const aPriority = PRIORITY[aKind];
-      const bPriority = PRIORITY[bKind];
+      // Categories not in the list: A–Z
+      const groupDiff = groupOf(a).localeCompare(groupOf(b));
+      if (groupDiff !== 0) return groupDiff;
 
-      if (aPriority !== bPriority) {
-        return aPriority - bPriority;
-      }
+      // Same item name together ("Small Jug 3" → "small jug")
+      const nameDiff = baseName(a.title || "").localeCompare(baseName(b.title || ""));
+      if (nameDiff !== 0) return nameDiff;
 
+      // Then by number: Mug 1, Mug 2, ...
       const aNum = extractNumber(a.title || "");
       const bNum = extractNumber(b.title || "");
-
       if (aNum !== bNum) return aNum - bNum;
 
       return (a.title || "").localeCompare(b.title || "");
     });
-  };
-
 
   const allFilters = products
     .flatMap(
@@ -64,7 +65,10 @@ export default function FilterControls({ products }: { products: any[] }) {
     )
     .filter(Boolean);
 
-  const uniqueFilters = [...new Set(allFilters)];
+  // Filter buttons in the same order as the shop
+  const uniqueFilters = [...new Set<string>(allFilters)].sort(
+    (a, b) => rankOf(a) - rankOf(b) || a.localeCompare(b),
+  );
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
 
   const filtered = selectedFilter
