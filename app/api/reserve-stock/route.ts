@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { parseQuantity } from "@/app/lib/quantity";
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,10 +12,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Check every quantity before reserving anything
+    const items = cart.map((item) => ({
+      ...item,
+      quantity: parseQuantity(item.quantity),
+    }));
+
     const reservedIds: Array<number | string> = [];
     const failed: { id: number | string; title?: string }[] = [];
 
-    for (const item of cart) {
+    for (const item of items) {
       const res = await fetch(
         `${process.env.STRAPI_URL}/api/sale-items/reserve`,
         {
@@ -25,7 +32,7 @@ export async function POST(req: NextRequest) {
           },
           body: JSON.stringify({
             id: item.id,
-            quantity: 1, // 1-of-1 items
+            quantity: item.quantity,
           }),
         }
       );

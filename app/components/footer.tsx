@@ -37,6 +37,12 @@ export default function Footer() {
             Shop
           </Link>
           <Link
+            href="/courses"
+            className="text-[1.1rem] block underline-offset-2 underline pb-2 hover:font-bold"
+          >
+            Courses
+          </Link>
+          <Link
             href="/about"
             className="text-[1.1rem] block underline-offset-2  underline pb-2 hover:font-bold"
           >

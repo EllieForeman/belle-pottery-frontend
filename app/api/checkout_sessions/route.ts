@@ -1,6 +1,8 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { fetchFromCMS } from "@/app/lib/api";
+import { isCourse } from "@/app/lib/courses";
+import { parseQuantity } from "@/app/lib/quantity";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
@@ -8,10 +10,8 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const cart = body.cart;
-    const isOnlyBrooch = cart.length > 0 &&  cart.every((item: { type: string }) =>
-      item.type === "pins" || item.type === "buttons"
-    );
-
+    // Items that need posting. Courses don't.
+    const itemsToShip: { type?: string }[] = [];
 
     const line_items = await Promise.all(
       cart.map(async (item: any) => {
@@ -23,6 +23,7 @@ export async function POST(req: Request) {
         if (!cmsProduct) {
           throw new Error(`Product ${item.id} no longer available`);
         }
+        if (!isCourse(cmsProduct)) itemsToShip.push(item);
 
         return {
           price_data: {
@@ -37,9 +38,14 @@ export async function POST(req: Request) {
             },
             unit_amount: cmsProduct.price * 100,
           },
-          quantity: 1,
+          quantity: parseQuantity(item.quantity),
         };
       }),
+    );
+
+    const needsShipping = itemsToShip.length > 0;
+    const isOnlyBrooch = itemsToShip.every(
+      (item) => item.type === "pins" || item.type === "buttons",
     );
 
     type ShippingOption = Stripe.Checkout.SessionCreateParams.ShippingOption;
@@ -76,10 +82,10 @@ export async function POST(req: Request) {
       payment_method_types: ["card"],
       line_items,
         billing_address_collection: "required",
-      shipping_address_collection: {
-        allowed_countries: ["GB"], 
-      },
-      shipping_options,
+      ...(needsShipping && {
+        shipping_address_collection: { allowed_countries: ["GB"] },
+        shipping_options,
+      }),
       phone_number_collection: { enabled: true },
       success_url: `${process.env.NEXT_PUBLIC_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_URL}/cart`,
@@ -88,7 +94,7 @@ export async function POST(req: Request) {
         cart: JSON.stringify(
           cart.map((item: any) => ({
             id: item.id,
-            quantity: 1, 
+            quantity: parseQuantity(item.quantity),
           }))
         ),
       },

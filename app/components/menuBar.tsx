@@ -67,6 +67,14 @@ const MenuBar: React.FC<{ isHome?: boolean }> = ({ isHome = false }) => {
             <li>
               <Link
                 className="text-xl hover:underline underline-offset-4"
+                href="/courses"
+              >
+                Courses
+              </Link>
+            </li>
+            <li>
+              <Link
+                className="text-xl hover:underline underline-offset-4"
                 href="/about"
               >
                 About
@@ -107,6 +115,15 @@ const MenuBar: React.FC<{ isHome?: boolean }> = ({ isHome = false }) => {
                   onClick={() => setIsOpen(false)}
                 >
                   Shop
+                </Link>
+              </li>
+              <li>
+                <Link
+                  className="text-4xl transition-opacity duration-300 group-hover:opacity-50 hover:!opacity-100"
+                  href="/courses"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Courses
                 </Link>
               </li>
               <li>

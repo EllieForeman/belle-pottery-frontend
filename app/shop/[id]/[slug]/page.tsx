@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { fetchFromCMS } from "@/app/lib/api";
 import AddToCartButton from "@/app/components/addToCartButton";
+import RichText from "@/app/components/richText";
 import { MobileImageSlider } from "@/app/components/mobileImageSlider";
 import ImageScrollColumn from "./imageScrollColumn";
 import { useEffect, useRef, useState } from "react";
@@ -140,9 +141,10 @@ export default function ProductPage({
           <h1 className="text-xl sm:mt-5 mb-6">{title}</h1>
           <p className="text-xl ">£{price}</p>
 
-          <p className="sm:mt-4 text-md">
-            {itemDescription || "No description available."}
-          </p>
+          <RichText
+            text={itemDescription || "No description available."}
+            className="sm:mt-4 leading-normal"
+          />
 
           <form className="mt-8 mb-8" onSubmit={(e) => e.preventDefault()} >
             <AddToCartButton

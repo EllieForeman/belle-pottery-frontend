@@ -4,7 +4,19 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-export default function FilterControls({ products }: { products: any[] }) {
+type Props = {
+  products: any[];
+  basePath?: string;
+  showFilters?: boolean;
+  soldOutLabel?: string;
+};
+
+export default function FilterControls({
+  products,
+  basePath = "/shop",
+  showFilters = true,
+  soldOutLabel = "Out of stock",
+}: Props) {
   // Shop order. Names must match the filter tags (capitals don't matter).
   // Anything not listed goes at the end, A–Z.
   const ORDER = [
@@ -22,7 +34,9 @@ export default function FilterControls({ products }: { products: any[] }) {
   };
 
   const groupOf = (p: any): string =>
-    String(p.filters?.[0]?.filter ?? "").toLowerCase().trim();
+    String(p.filters?.[0]?.filter ?? "")
+      .toLowerCase()
+      .trim();
 
   const baseName = (t: string) => t.replace(/#?\d+/g, "").trim().toLowerCase();
 
@@ -47,7 +61,9 @@ export default function FilterControls({ products }: { products: any[] }) {
       if (groupDiff !== 0) return groupDiff;
 
       // Same item name together ("Small Jug 3" → "small jug")
-      const nameDiff = baseName(a.title || "").localeCompare(baseName(b.title || ""));
+      const nameDiff = baseName(a.title || "").localeCompare(
+        baseName(b.title || ""),
+      );
       if (nameDiff !== 0) return nameDiff;
 
       // Then by number: Mug 1, Mug 2, ...
@@ -83,34 +99,36 @@ export default function FilterControls({ products }: { products: any[] }) {
 
   return (
     <>
-      <div className="mb-6 flex flex-wrap gap-3">
-        <button
-          onClick={() => setSelectedFilter(null)}
-          className={`px-4 py-2 text-sm transition ${
-            selectedFilter === null
-              ? "text-[var(--foreground)] underline underline-offset-4 decoration-1 "
-              : "text-[var(--foreground)]"
-          }`}
-        >
-          All
-        </button>
-
-        {uniqueFilters.map((filter) => (
+      {showFilters && (
+        <div className="mb-6 flex flex-wrap gap-3">
           <button
-            key={filter}
-            onClick={() =>
-              setSelectedFilter(filter === selectedFilter ? null : filter)
-            }
+            onClick={() => setSelectedFilter(null)}
             className={`px-4 py-2 text-sm transition ${
-              selectedFilter === filter
+              selectedFilter === null
                 ? "text-[var(--foreground)] underline underline-offset-4 decoration-1 "
                 : "text-[var(--foreground)]"
             }`}
           >
-            {filter}
+            All
           </button>
-        ))}
-      </div>
+
+          {uniqueFilters.map((filter) => (
+            <button
+              key={filter}
+              onClick={() =>
+                setSelectedFilter(filter === selectedFilter ? null : filter)
+              }
+              className={`px-4 py-2 text-sm transition ${
+                selectedFilter === filter
+                  ? "text-[var(--foreground)] underline underline-offset-4 decoration-1 "
+                  : "text-[var(--foreground)]"
+              }`}
+            >
+              {filter}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12">
         {ordered.map((product) => {
@@ -123,7 +141,7 @@ export default function FilterControls({ products }: { products: any[] }) {
           return (
             <Link
               key={product.id}
-              href={`/shop/${product.id}/${formattedTitle}`}
+              href={`${basePath}/${product.id}/${formattedTitle}`}
               className="block text-center"
             >
               <div className="flex flex-col items-center">
@@ -147,7 +165,7 @@ export default function FilterControls({ products }: { products: any[] }) {
                   {product.stock < 1 && (
                     <div className="absolute bottom-0 left-0 right-0 h-10 bg-[rgba(69,56,29,0.8)] flex items-center justify-center rounded-t-sm z-10">
                       <span className="text-white text-lg font-semibold">
-                        Out of stock
+                        {soldOutLabel}
                       </span>
                     </div>
                   )}

@@ -21,6 +21,10 @@ const handleCheckout = async () => {
     if (!product || product.stock < 1) {
       removeFromCart(item.id);
       issues.push(`"${item.title}" is no longer available.`);
+    } else if (product.stock < item.quantity) {
+      issues.push(
+        `Only ${product.stock} left of "${item.title}". Please remove it from your basket and add it again.`,
+      );
     } else {
       validCart.push(item);
     }

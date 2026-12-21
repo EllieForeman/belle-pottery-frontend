@@ -4,6 +4,7 @@ import { useCart } from "../context/cartContext";
 import { useState } from "react";
 
 type Props = {
+  soldOutLabel?: string;
   product: {
     id: string | number;
     title: string;
@@ -14,7 +15,10 @@ type Props = {
   };
 };
 
-export default function AddToCartButton({ product }: Props) {
+export default function AddToCartButton({
+  product,
+  soldOutLabel = "Out of Stock",
+}: Props) {
   const { addToCart, cart } = useCart();
   const [added, setAdded] = useState(false);
 
@@ -52,7 +56,7 @@ export default function AddToCartButton({ product }: Props) {
         }`}
       >
         {outOfStock
-          ? "Out of Stock"
+          ? soldOutLabel
           : isMaxedOut
             ? "All items in basket"
             : added
