@@ -75,7 +75,7 @@ export default async function CoursePage({ params }: Props) {
             alt={title}
             width={1000}
             height={1000}
-            className="w-full h-auto max-h-[75vh] object-cover rounded-sm"
+            className="w-full h-auto rounded-sm"
             priority
           />
         )}
@@ -83,9 +83,15 @@ export default async function CoursePage({ params }: Props) {
         <div className="max-w-[520px]">
           <h1 className="text-2xl lg:text-3xl mb-4">{title}</h1>
           <p className="text-xl mb-6">£{price}</p>
+          {course.stock > 0 && (
+            <p className="mb-6">
+              {course.stock} {course.stock === 1 ? "space" : "spaces"} left
+            </p>
+          )}
           {summary && <RichText text={summary} />}
+          {summary && details && <p className="mt-6">More info below</p>}
           <AddToCartButton
-            soldOutLabel="Fully booked"
+            soldOutLabel="To be released"
             product={{
               id: course.id,
               title,

@@ -7,6 +7,9 @@ export const metadata = {
   description: "Pottery courses and workshops with Isabelle Proffitt.",
 };
 
+// Load stock from the CMS on every visit, not just when the site is deployed.
+export const dynamic = "force-dynamic";
+
 export default async function CoursesPage() {
   const saleItems = await fetchFromCMS("sale-items");
   const courses = (saleItems?.data ?? []).filter(isCourse);
@@ -18,7 +21,7 @@ export default async function CoursesPage() {
           products={courses}
           basePath="/courses"
           showFilters={false}
-          soldOutLabel="Fully booked"
+          soldOutLabel="To be released"
         />
       ) : (
         <p className="py-10">There are no courses listed at the moment.</p>
